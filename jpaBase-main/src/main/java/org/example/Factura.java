@@ -62,5 +62,16 @@ public class Factura {
         return totalFac;
     }
 
+    public Articulo buscarArticuloMasCaro(){
+        Articulo articuloMasCaro = new Articulo();
+        articuloMasCaro.setPrecioVenta(0.0);
+        for (FacturaDetalle fd : detallesFactura){
+            if (fd.getArticulo().getPrecioVenta() > articuloMasCaro.getPrecioVenta()){
+                articuloMasCaro = fd.getArticulo();
+            }
+        }
+        return articuloMasCaro;
+    }
+
 
 }

@@ -7,6 +7,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.EntityManagerFactory;
 import javax.persistence.Persistence;
 import java.rmi.server.ExportException;
+import java.sql.SQLOutput;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,15 +30,21 @@ public class MainConsultasJPQL {
         //buscarClientesXIds();
         //buscarClientesXRazonSocialParcial();
 
-        /*
-        listarClientes(); // Punto 1
-        listarFacturasUltimoMes(); // Punto 2
-        obtenerClienteConMasFacturas(); // Punto 3
-        listarArticulosMasVendidos(); // Punto 4
-        consultarFacturasXClienteXTresMeses(); // Punto 5
-        calcularMontoTotalCliente(); // Punto 6
-        */
 
+        //listarClientes(); // Punto 1
+        //listarFacturasUltimoMes(); // Punto 2
+        //obtenerClienteConMasFacturas(); // Punto 3
+        //listarArticulosMasVendidos(); // Punto 4
+        //consultarFacturasXClienteXTresMeses(); // Punto 5
+        //calcularMontoTotalCliente(); // Punto 6
+        //listarArticulosVendidosXFactura(); // Punto 7
+        //articuloMasCaroFactura(); // Punto 8
+        //facturasGeneradas(); // Punto 9
+        //facturasMayoresAUnValor(); // Punto 10
+        //facturasXUnArticulo(); // Punto 11
+        //articulosXCodigoParcial(); // Punto 12
+        //articulosMayoresAVG(); // Punto 13
+        //facturasConArticulosMayoresAMil(); // Punto 14
     }
 
     //Ejercicio 1: Listar todos los clientes
@@ -152,12 +159,111 @@ public class MainConsultasJPQL {
     }
 
     // Ejercicio 8: Obtener el Artículo más caro vendido en una factura.
+    public static void articuloMasCaroFactura(){
+        FacturaManager mFactura = new FacturaManager(true);
+        try{
+            System.out.println("Ingrese el ID de la factura a investigar");
+            Long idFactura = sc.nextLong();
+            Factura facturaInvestigar = mFactura.buscarFacturaXID(idFactura);
+            Articulo articuloMasCaro = facturaInvestigar.buscarArticuloMasCaro();
+            System.out.println("El articulo mas caro de la factura ID:" + idFactura + " es el articulo:");
+            System.out.println(articuloMasCaro);
+        }catch (Exception ex){
+            ex.printStackTrace();
+        }finally {
+            mFactura.cerrarEntityManager();
+        }
+    }
+
     // Ejercicio 9: Contar la cantidad total de facturas generadas en el sistema.
+    public static void facturasGeneradas(){
+        FacturaManager mFactura = new FacturaManager(true);
+        try{
+            int cantidadFacturas = mFactura.getCantidadFacturas();
+            System.out.println("La cantidad de facturas generadas es de: " + cantidadFacturas + " facturas.");
+        }catch (Exception ex){
+            ex.printStackTrace();
+        }finally {
+            mFactura.cerrarEntityManager();
+        }
+    }
+
     // Ejercicio 10: Listar las facturas cuyo total es mayor a un valor determinado.
+    public static void facturasMayoresAUnValor(){
+        FacturaManager mFactura = new FacturaManager(true);
+        try{
+            System.out.println("Ingrese el valor: ");
+            double valorMin = sc.nextInt();
+            List<Factura> facturas = mFactura.getFacturasMayoresAUnValor(valorMin);
+            System.out.println("Las facturas con total mayor a " + valorMin + " son:");
+            mostrarFacturas(facturas);
+        }catch (Exception ex){
+            ex.printStackTrace();
+        }finally {
+            mFactura.cerrarEntityManager();
+        }
+    }
+
     // Ejercicio 11: Consultar las facturas que contienen un Artículo específico, filtrando por el nombre del artículo.
+    public static void facturasXUnArticulo(){
+        FacturaManager mFactura = new FacturaManager(true);
+        try{
+            System.out.println("Ingrese el nombre del articulo que desea buscar en las factuas: ");
+            String nombreArticulo = sc.nextLine();
+            List<Factura> facturas = mFactura.getFacturasXArticulo(nombreArticulo);
+            mostrarFacturas(facturas);
+        }catch (Exception ex){
+            ex.printStackTrace();
+        }finally {
+            mFactura.cerrarEntityManager();
+        }
+    }
+
     // Ejercicio 12: Listar los Artículos filtrando por código parcial.
+    public static void articulosXCodigoParcial(){
+        FacturaManager mFactura = new FacturaManager(true);
+        try{
+            System.out.println("Ingrese el codigo parcial: ");
+            String codigoParcial = sc.nextLine();
+            List<Articulo> articulos = mFactura.getArticulosXCodigoParcial(codigoParcial);
+            System.out.println("Los articulos encontrados con el codigo parcial " + codigoParcial + " son: " );
+            mostrarArticulos(articulos);
+        }catch (Exception ex){
+            ex.printStackTrace();
+        }finally {
+            mFactura.cerrarEntityManager();
+        }
+    }
+
     // Ejercicio 13: Listar todos los Artículos cuyo precio sea mayor que el promedio de los precios de todos los Artículos.
+    public static void articulosMayoresAVG(){
+        FacturaManager mFactura = new FacturaManager(true);
+        try{
+            double promedio = mFactura.getAvgArticulos();
+            List<Articulo> articulos = mFactura.getArticulosMayoresAVG(promedio);
+            System.out.println("Los artículos que tienen un precio mayor al promedio (" + promedio + ") son: ");
+            mostrarArticulos(articulos);
+        }catch (Exception ex){
+            ex.printStackTrace();
+        }finally {
+            mFactura.cerrarEntityManager();
+        }
+    }
+
     // Ejercicio 14: Explique y ejemplifique la cláusula EXISTS aplicando la misma en el modelo aplicado en el presente trabajo practico.
+    // Devuelve una lista de facturas que tienen en sus detalles al menos un artículo con precio de venta > 1000
+    public static void facturasConArticulosMayoresAMil(){
+        FacturaManager mFactura = new FacturaManager(true);
+        try {
+            List<Factura> facturas = mFactura.getFacturasConArticulosMayoresAMil();
+            System.out.println("Las facturas que poseen al menos un artículo con valor mayor a 1000 son: ");
+            mostrarFacturas(facturas);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }finally {
+            mFactura.cerrarEntityManager();
+        }
+    }
 
     public static void buscarFacturas(){
         FacturaManager mFactura = new FacturaManager(true);
@@ -311,8 +417,6 @@ public class MainConsultasJPQL {
         }
     }
 
-
-
     public static void mostrarFactura(Factura factura){
         List<Factura> facturas = new ArrayList<>();
         facturas.add(factura);
@@ -334,4 +438,12 @@ public class MainConsultasJPQL {
         }
     }
 
+    public static void mostrarArticulos(List<Articulo> articulos){
+        for(Articulo art : articulos){
+            System.out.println("Codigo: " + art.getCodigo());
+            System.out.println("Denominacion: " + art.getDenominacion());
+            System.out.println("Precio venta: " + art.getPrecioVenta());
+            System.out.println("Unidad medida: " + art.getUnidadMedida());
+        }
+    }
 }

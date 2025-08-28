@@ -1,9 +1,7 @@
 package managers;
 
 import org.example.Articulo;
-import org.example.Cliente;
 import org.example.Factura;
-import org.example.FacturaDetalle;
 
 import javax.persistence.EntityManager;
 import javax.persistence.EntityManagerFactory;
@@ -132,12 +130,85 @@ public class FacturaManager {
         return facturas;
     }
 
+    public List<Factura> getFacturasXArticulo(String nombreArticulo){
+        StringBuilder jpql = new StringBuilder("SELECT fact FROM Factura AS fact LEFT OUTER JOIN fact.detallesFactura AS detalle");
+        jpql.append(" WHERE detalle.articulo.denominacion LIKE :nombreArticulo");
+        Query query = em.createQuery(jpql.toString());
+        query.setParameter("nombreArticulo", nombreArticulo);
+
+        List<Factura> facturas = query.getResultList();
+        return facturas;
+    }
+
     public Long getMaxNroComprobanteFactura(){ //MAX, MIN, COUNT, AVG, SUM
         StringBuilder jpql = new StringBuilder("SELECT MAX(nroComprobante) FROM Factura WHERE fechaBaja IS NULL");
         Query query = em.createQuery(jpql.toString());
 
         Long maxNroFactura = (Long) query.getSingleResult();
         return maxNroFactura;
+    }
+
+    public Factura buscarFacturaXID(Long idFactura){
+        StringBuilder jpql = new StringBuilder("FROM Factura WHERE id = :idFactura");
+        Query query = em.createQuery(jpql.toString());
+        query.setParameter("idFactura", idFactura);
+
+        Factura facturaEncontrada = (Factura) query.getSingleResult();
+        return facturaEncontrada;
+    }
+
+    public int getCantidadFacturas(){
+        int totalFacturas = 0;
+        String jpql = "SELECT COUNT(*) FROM Factura";
+        Query query = em.createQuery(jpql);
+        totalFacturas = (int) query.getSingleResult();
+
+        return totalFacturas;
+    }
+
+    public List<Factura> getFacturasMayoresAUnValor(double valorMin){
+        StringBuilder jpql = new StringBuilder("FROM Factura WHERE total >= :valorMin");
+        Query query = em.createQuery(jpql.toString());
+        query.setParameter("valorMin", valorMin);
+        List<Factura> facturas = query.getResultList();
+
+        return facturas;
+    }
+
+    public List<Articulo> getArticulosXCodigoParcial(String codigoParcial){
+        StringBuilder jpql = new StringBuilder("SELECT DISTINCT a FROM Factura f JOIN f.detallesFactura d JOIN d.articulo a");
+        jpql.append(" WHERE a.codigo LIKE %:codigoParcial%");
+        Query query = em.createQuery(jpql.toString());
+        query.setParameter("codigoParcial", codigoParcial);
+        List<Articulo> articulos = query.getResultList();
+
+        return articulos;
+    }
+
+    public double getAvgArticulos(){
+        String jpql = "SELECT AVG(a.precioVenta) FROM Articulo a";
+        Query query = em.createQuery(jpql);
+        double promedio = (double) query.getSingleResult();
+        return promedio;
+    }
+
+    public List<Articulo> getArticulosMayoresAVG(double promedio){
+        StringBuilder jpql = new StringBuilder("SELECT DISTINCT a FROM FACTURA f JOIN f.detallesFactura d");
+        jpql.append(" JOIN d.articulo a WHERE a.precioVenta > :promedio");
+        Query query = em.createQuery(jpql.toString());
+        query.setParameter("promedio", promedio);
+        List<Articulo> articulos = query.getResultList();
+        return articulos;
+    }
+
+    public List<Factura> getFacturasConArticulosMayoresAMil(){
+        String jpql = "FROM Factura f WHERE EXISTS (SELECT d FROM f.detallesFactura d WHERE d.articulo.precioVenta > 1000)";
+        // La sentencia EXISTS se usa para una subconsulta, lo que hace es devolver un booleano de la subconsulta,
+        // en este caso, si existe un detalle que posea un artículo con precio de venta mayor a 1000, devuelve True
+        // y en caso contrario False, lo que derivaría en decidir decidir si selecciona factura y la agrega a la lista.
+        Query query = em.createQuery(jpql);
+        List<Factura> facturas = query.getResultList();
+        return facturas;
     }
 
     public void cerrarEntityManager(){
